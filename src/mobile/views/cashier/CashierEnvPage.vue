@@ -35,6 +35,7 @@ import {
   getPayOpenId,
 } from '@/shared/utils/pay-openid'
 import {
+  extractMockPayUrl,
   isRedirectableQrInWallet,
   redirectToPayUrl,
   resolvePayResult,
@@ -446,6 +447,13 @@ async function ensureOpenIdOrRedirect(): Promise<string | null> {
  * 处理 JSAPI 调起结果
  */
 async function handleJsapi(payload: string) {
+  // mock 通道拟真 prepay 附加 mockPayUrl: 跳转 mock 子应用拟真支付页替代 WeixinJSBridge 调起
+  const mockPayUrl = extractMockPayUrl(payload)
+  if (mockPayUrl) {
+    startPoll(orderNo)
+    window.location.href = mockPayUrl
+    return
+  }
   const status = await invokeJsapiByEnv(clientEnvParam, payload, { orderNo })
   if (status === 'ok') {
     // JSAPI 调起支付成功: 仅更新状态,成功卡片由 resultState 渲染、倒计时跳转由 watch 触发

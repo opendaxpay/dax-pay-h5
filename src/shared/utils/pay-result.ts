@@ -61,6 +61,12 @@ export function resolvePayResult(
   }
 
   if (body && bodyType === PayBodyType.JSAPI) {
+    // mock 通道拟真 prepay 附加 mockPayUrl(指向 mock 子应用拟真支付页):
+    // 非微信环境无 WeixinJSBridge 可调, 直接跳转拟真支付页完成支付演练
+    const mockPayUrl = extractMockPayUrl(body)
+    if (mockPayUrl) {
+      return { type: 'redirect', url: mockPayUrl }
+    }
     return { type: 'jsapi', payload: body }
   }
 
@@ -84,6 +90,22 @@ export function resolvePayResult(
   }
 
   return { type: 'poll' }
+}
+
+/**
+ * 从 jsapi payBody JSON 中提取 mock 通道附加的拟真支付页地址
+ *
+ * mock 通道(jsapi 演练)在 prepay 返回体中附加 mockPayUrl 字段,
+ * 非 mock 通道(真实微信 prepay)无此字段, 返回 undefined
+ */
+export function extractMockPayUrl(payload: string): string | undefined {
+  try {
+    const parsed = JSON.parse(payload) as { mockPayUrl?: string }
+    return typeof parsed.mockPayUrl === 'string' && parsed.mockPayUrl ? parsed.mockPayUrl : undefined
+  }
+  catch {
+    return undefined
+  }
 }
 
 /**
