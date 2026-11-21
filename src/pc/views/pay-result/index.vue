@@ -153,7 +153,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background: #f5f7fa;
+  background: var(--h5-bg-page);
   box-sizing: border-box;
 }
 
@@ -161,9 +161,9 @@ onMounted(() => {
   width: 100%;
   max-width: 420px;
   padding: 40px 32px;
-  background: #fff;
+  background: var(--h5-bg-card);
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+  box-shadow: var(--h5-shadow-card);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -206,7 +206,7 @@ onMounted(() => {
 .pay-result__tip {
   margin: 0;
   font-size: 14px;
-  color: #909399;
+  color: var(--h5-text-secondary);
   line-height: 1.6;
 }
 
@@ -214,7 +214,7 @@ onMounted(() => {
   width: 100%;
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid var(--h5-border);
   text-align: left;
 }
 
@@ -229,13 +229,13 @@ onMounted(() => {
 }
 
 .pay-result__summary-label {
-  color: #909399;
+  color: var(--h5-text-secondary);
   flex-shrink: 0;
   min-width: 80px;
 }
 
 .pay-result__summary-value {
-  color: #303133;
+  color: var(--h5-text-primary);
   text-align: right;
   word-break: break-all;
 }
@@ -243,7 +243,7 @@ onMounted(() => {
 .pay-result__countdown {
   margin: 12px 0 0;
   font-size: 13px;
-  color: #909399;
+  color: var(--h5-text-secondary);
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
@@ -270,9 +270,9 @@ onMounted(() => {
 }
 
 .pay-result__btn--default {
-  background: #fff;
-  color: #606266;
-  border-color: #dcdfe6;
+  background: var(--h5-bg-card);
+  color: var(--h5-text-secondary);
+  border-color: var(--h5-border);
 }
 
 /* 平台备案栏: 固定底部居中(与 PC 首页页脚同模式, 不破坏卡片垂直居中) */

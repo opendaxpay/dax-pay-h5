@@ -81,11 +81,11 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--h5-bg-page);
   padding: 48px 24px;
 
   &__loading {
-    color: #888;
+    color: var(--h5-text-secondary);
     font-size: 16px;
   }
 
@@ -98,26 +98,26 @@ onMounted(async () => {
   &__currency {
     font-size: 28px;
     font-weight: 600;
-    color: #333;
+    color: var(--h5-text-primary);
     margin-right: 4px;
   }
 
   &__value {
     font-size: 56px;
     font-weight: 600;
-    color: #333;
+    color: var(--h5-text-primary);
     line-height: 1;
   }
 
   &__title {
     font-size: 18px;
-    color: #555;
+    color: var(--h5-text-secondary);
     margin-bottom: 32px;
   }
 
   &__tip {
     font-size: 16px;
-    color: #faad14;
+    color: var(--h5-text-warning);
     text-align: center;
     max-width: 400px;
   }

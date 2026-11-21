@@ -26,6 +26,18 @@ html.dark {
   --van-background-2: #1c1c1e;
   --van-background-3: #2c2c2e;
 
+  // 命令式弹窗(showDialog/showConfirmDialog)默认 teleport 到 body, 落在 .van-theme-dark 作用域之外:
+  // 这里在 html.dark 上补齐文字/容器变量, 否则会出现「深色底 + 浅色主题的深色字」不可读。
+  --van-text-color: var(--h5-text-primary);
+  --van-text-color-2: var(--h5-text-secondary);
+  --van-text-color-3: var(--h5-text-placeholder);
+  --van-border-color: var(--h5-border);
+  --van-active-color: var(--h5-bg-muted);
+  --van-popup-background: var(--h5-bg-card);
+  --van-dialog-background: var(--h5-bg-card);
+  --van-cell-background: var(--h5-bg-card);
+  --van-field-input-text-color: var(--h5-text-primary);
+
   body {
     background-color: var(--h5-bg-page);
     color: var(--h5-text-primary) !important;

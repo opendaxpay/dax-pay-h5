@@ -282,7 +282,7 @@ onMounted(() => {
   align-items: center;
   width: 100%;
   padding: 0;
-  background: #fff;
+  background: var(--h5-bg-card);
 
   &__loading {
     display: flex;
@@ -297,7 +297,7 @@ onMounted(() => {
     align-items: center;
     height: 100vh;
     font-size: 15px;
-    color: #888;
+    color: var(--h5-text-secondary);
   }
 
   &__status {
@@ -314,13 +314,13 @@ onMounted(() => {
   &__title {
     font-size: 20px;
     font-weight: 500;
-    color: #333;
+    color: var(--h5-text-primary);
     margin: 0 0 8px;
   }
 
   &__desc {
     font-size: 14px;
-    color: #888;
+    color: var(--h5-text-secondary);
     margin: 0;
   }
 
@@ -333,14 +333,14 @@ onMounted(() => {
     .transfer-confirm__currency {
       font-size: 28px;
       font-weight: 600;
-      color: #333;
+      color: var(--h5-text-primary);
       margin-right: 4px;
     }
 
     .transfer-confirm__value {
       font-size: 48px;
       font-weight: 600;
-      color: #333;
+      color: var(--h5-text-primary);
       line-height: 1;
     }
   }
@@ -359,12 +359,12 @@ onMounted(() => {
     }
 
     .transfer-confirm__label {
-      color: #888;
+      color: var(--h5-text-secondary);
       flex-shrink: 0;
     }
 
     .transfer-confirm__val {
-      color: #333;
+      color: var(--h5-text-primary);
       text-align: right;
       word-break: break-all;
       margin-left: 16px;
@@ -373,7 +373,7 @@ onMounted(() => {
 
   &__env-tip {
     font-size: 14px;
-    color: #faad14;
+    color: var(--h5-text-warning);
     text-align: center;
     padding: 0 24px;
     margin-bottom: 16px;
