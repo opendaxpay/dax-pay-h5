@@ -13,6 +13,8 @@
   "backToMerchant": "返回商户",
   "autoRedirectTip": "{n} 秒后自动返回商户",
   "closePage": "关闭页面",
+  "merchant": "收款方",
+  "payTime": "支付时间",
   "amount": "支付金额",
   "orderTitle": "商品标题",
   "orderNo": "订单号"

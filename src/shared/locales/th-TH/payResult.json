@@ -13,6 +13,8 @@
   "backToMerchant": "กลับสู่ร้านค้า",
   "autoRedirectTip": "กลับสู่ร้านค้าใน {n} วินาที",
   "closePage": "ปิดหน้า",
+  "merchant": "ผู้รับชำระ",
+  "payTime": "เวลาชำระเงิน",
   "amount": "จำนวนเงิน",
   "orderTitle": "สินค้า",
   "orderNo": "เลขที่คำสั่งซื้อ"

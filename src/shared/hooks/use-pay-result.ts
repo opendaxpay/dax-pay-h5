@@ -6,6 +6,8 @@
  *  - 通道同步回跳(支付宝 return_url → /pay-result/{tradeNo}): 到达即触发查询
  *  - jsapi 终态(收银台/聚合页 router.replace 过来): 同样查询 + 跳转
  *
+ * 跳转策略: 支付成功(paid)自动倒计时跳转; 失败/关闭/过期仅提供「返回商户」手动跳转,
+ * 不自动离开(避免用户没看清失败原因就被带走)。
  * 跳转地址(redirectUrl)由后端用平台私钥签名, 前端直接 location.href, 不参与参数拼接/签名。
  */
 import type { PayResultInfo } from '@/shared/api/pay-result'

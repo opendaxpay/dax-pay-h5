@@ -3,7 +3,8 @@
  * 支付结果页(移动端)
  *
  * 通道同步回跳(支付宝 return_url)与 jsapi 终态统一入口。
- * 凭 tradeNo 查订单状态: 支付成功 + 有 returnUrl 则倒计时带签名跳转, 否则展示结果结束页。
+ * 凭 tradeNo 查订单状态: 支付成功 + 有 returnUrl 则倒计时带签名跳转;
+ * 失败/关闭/过期展示结果并仅提供「返回商户」手动跳转。
  */
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,6 +12,7 @@ import { useRoute } from 'vue-router'
 import BeianFooter from '@/shared/components/BeianFooter.vue'
 import { usePayResult } from '@/shared/hooks/use-pay-result'
 import { closeWebview } from '@/shared/pay/close-webview'
+import { formatDateTime } from '@/shared/utils/datetime'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -47,11 +49,20 @@ const tip = computed(() => {
     // 加载失败时显示后端返回的具体原因, 无则回退固定提示
     return errorMessage.value || t('payResult.loadFailTip')
   }
+  if (state.value === 'failed' && result.value.failReason) {
+    // 失败态优先展示后端下发的顾客侧固定文案
+    return result.value.failReason
+  }
   return meta.value.tipKey ? t(meta.value.tipKey) : ''
 })
 
 /** 是否展示「返回商户」+ 倒计时(仅 paid + 有签名 redirectUrl + 非重入态; 重入态走「关闭页面」) */
 const showRedirect = computed(() => state.value === 'paid' && !!result.value.redirectUrl && !isReentry.value)
+
+/** 失败/关闭/过期: 有签名 redirectUrl 时提供手动「返回商户」, 不自动跳转 */
+const showManualRedirect = computed(() =>
+  ['failed', 'closed', 'expired'].includes(state.value) && !!result.value.redirectUrl,
+)
 
 /** 订单摘要行(终态时展示) */
 const summaryRows = computed(() => {
@@ -59,11 +70,17 @@ const summaryRows = computed(() => {
     return []
   }
   const rows: Array<{ label: string, value: string }> = []
+  if (result.value.mchShortName) {
+    rows.push({ label: t('payResult.merchant'), value: result.value.mchShortName })
+  }
   if (result.value.title) {
     rows.push({ label: t('payResult.orderTitle'), value: result.value.title })
   }
   if (result.value.amount != null) {
     rows.push({ label: t('payResult.amount'), value: `¥${formatAmount(result.value.amount)}` })
+  }
+  if (result.value.payTime) {
+    rows.push({ label: t('payResult.payTime'), value: formatDateTime(result.value.payTime) })
   }
   if (result.value.orderNo) {
     rows.push({ label: t('payResult.orderNo'), value: result.value.orderNo })
@@ -142,9 +159,9 @@ onMounted(() => {
       <p v-if="showRedirect && redirectCountdown > 0" class="pay-result__countdown">
         {{ t('payResult.autoRedirectTip', { n: redirectCountdown }) }}
       </p>
-      <!-- 返回商户按钮(paid + 有 returnUrl) -->
+      <!-- 返回商户按钮(paid 自动倒计时; 失败/关闭/过期有 redirectUrl 时手动返回) -->
       <van-button
-        v-if="showRedirect"
+        v-if="showRedirect || showManualRedirect"
         class="pay-result__btn"
         round block type="primary"
         @click="redirectNow"

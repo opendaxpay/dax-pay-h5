@@ -19,6 +19,14 @@ export interface PayResultInfo {
   status?: string
   /** 订单标题 */
   title?: string
+  /** 商户号 */
+  mchNo?: string
+  /** 收款商户简称(顾客侧展示) */
+  mchShortName?: string
+  /** 支付完成时间(ISO 8601, 按浏览器本地时区展示) */
+  payTime?: string
+  /** 失败原因(顾客侧固定文案, 仅 failed 态返回) */
+  failReason?: string
   /** 订单金额(分) */
   amount?: number
   /** 币种 */
@@ -29,7 +37,7 @@ export interface PayResultInfo {
   provider?: string
   /** 是否终态(paid/failed/closed/expired) */
   finalState?: boolean
-  /** 带签名的跳转地址(仅支付成功 paid + 有 returnUrl 时返回, 含平台签名) */
+  /** 带签名的跳转地址(终态 + 有 returnUrl 时返回, 含平台签名; 支付结果见 status) */
   redirectUrl?: string
 }
 

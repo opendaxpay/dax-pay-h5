@@ -13,6 +13,8 @@
   "backToMerchant": "加盟店へ戻る",
   "autoRedirectTip": "{n} 秒後に自動的に加盟店へ戻ります",
   "closePage": "ページを閉じる",
+  "merchant": "支払先",
+  "payTime": "支払日時",
   "amount": "支払金額",
   "orderTitle": "商品名",
   "orderNo": "注文番号"

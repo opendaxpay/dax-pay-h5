@@ -13,6 +13,8 @@
   "backToMerchant": "Về Merchant",
   "autoRedirectTip": "Tự động về merchant sau {n} giây",
   "closePage": "Đóng trang",
+  "merchant": "Người nhận",
+  "payTime": "Thời gian thanh toán",
   "amount": "Số tiền",
   "orderTitle": "Sản phẩm",
   "orderNo": "Mã đơn"

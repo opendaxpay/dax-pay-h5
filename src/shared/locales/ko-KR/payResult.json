@@ -13,6 +13,8 @@
   "backToMerchant": "가맹점으로 돌아가기",
   "autoRedirectTip": "{n}초 후 자동으로 가맹점으로 이동합니다",
   "closePage": "페이지 닫기",
+  "merchant": "결제처",
+  "payTime": "결제 시간",
   "amount": "결제 금액",
   "orderTitle": "상품명",
   "orderNo": "주문번호"

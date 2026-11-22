@@ -13,6 +13,8 @@
   "backToMerchant": "Kembali ke Merchant",
   "autoRedirectTip": "Otomatis kembali ke merchant dalam {n} detik",
   "closePage": "Tutup Halaman",
+  "merchant": "Penerima",
+  "payTime": "Waktu Pembayaran",
   "amount": "Jumlah",
   "orderTitle": "Subjek",
   "orderNo": "No. Pesanan"

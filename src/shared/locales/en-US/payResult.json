@@ -13,6 +13,8 @@
   "backToMerchant": "Back to Merchant",
   "autoRedirectTip": "Automatically return to merchant in {n}s",
   "closePage": "Close Page",
+  "merchant": "Merchant",
+  "payTime": "Payment Time",
   "amount": "Amount",
   "orderTitle": "Subject",
   "orderNo": "Order No."
