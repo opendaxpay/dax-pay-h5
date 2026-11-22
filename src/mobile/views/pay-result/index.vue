@@ -5,7 +5,9 @@
  * 通道同步回跳(支付宝 return_url)与 jsapi 终态统一入口。
  * 凭 tradeNo 查订单状态: 支付成功 + 有 returnUrl 则倒计时带签名跳转;
  * 失败/关闭/过期展示结果并仅提供「返回商户」手动跳转。
+ * 处理中超过 30s 展示「仍在确认中」, 轮询次数耗尽展示「确认超时」并提供「重新查询」。
  */
+import type { PayResultState } from '@/shared/hooks/use-pay-result'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -19,14 +21,39 @@ const { t } = useI18n()
 
 // 路由 param 拿 tradeNo(支付宝回跳时 path 保留, query 签名参数忽略)
 const tradeNo = computed(() => route.params.tradeNo as string)
-const { result, state, errorMessage, redirectCountdown, isReentry, init, redirectNow } = usePayResult(tradeNo.value)
+const {
+  result,
+  state,
+  errorMessage,
+  redirectCountdown,
+  isReentry,
+  slow,
+  timedOut,
+  init,
+  requery,
+  redirectNow,
+} = usePayResult(tradeNo.value)
 
 /** 图标类型 */
 type IconName = 'check' | 'cross' | 'lock' | 'clock' | 'warning' | 'loading'
 
+/** 展示状态: 非终态叠加 slow/timedOut, 支付状态本身仍为 loading */
+type DisplayState = PayResultState | 'slow' | 'timedOut'
+const displayState = computed<DisplayState>(() => {
+  if (state.value === 'loading') {
+    if (timedOut.value) {
+      return 'timedOut'
+    }
+    if (slow.value) {
+      return 'slow'
+    }
+  }
+  return state.value
+})
+
 /** 状态元数据: 颜色/图标/标题key/副提示key */
 const meta = computed<{ color: string, icon: IconName, titleKey: string, tipKey: string }>(() => {
-  switch (state.value) {
+  switch (displayState.value) {
     case 'paid':
       return { color: '#07c160', icon: 'check', titleKey: 'payResult.paid', tipKey: 'payResult.paidTip' }
     case 'failed':
@@ -37,6 +64,12 @@ const meta = computed<{ color: string, icon: IconName, titleKey: string, tipKey:
       return { color: '#969799', icon: 'clock', titleKey: 'payResult.expired', tipKey: 'payResult.expiredTip' }
     case 'loadError':
       return { color: '#fa8c16', icon: 'warning', titleKey: 'payResult.loadFail', tipKey: 'payResult.loadFailTip' }
+    case 'slow':
+      // 30s 未确认: 仍按处理中展示, 但给出可操作提示
+      return { color: '#1989fa', icon: 'loading', titleKey: 'payResult.stillProcessing', tipKey: 'payResult.stillProcessingTip' }
+    case 'timedOut':
+      // 轮询耗尽: 显式超时态 + 重新查询出口
+      return { color: '#fa8c16', icon: 'warning', titleKey: 'payResult.confirmTimeout', tipKey: 'payResult.confirmTimeoutTip' }
     default:
       // loading: 初始加载 / 支付处理中(wait_pay/paying 非终态轮询)
       return { color: '#1989fa', icon: 'loading', titleKey: 'payResult.processing', tipKey: '' }
@@ -63,6 +96,20 @@ const showRedirect = computed(() => state.value === 'paid' && !!result.value.red
 const showManualRedirect = computed(() =>
   ['failed', 'closed', 'expired'].includes(state.value) && !!result.value.redirectUrl,
 )
+
+/** 慢响应/确认超时/加载失败: 提供「重新查询」重启轮询 */
+const showRetry = computed(() => ['slow', 'timedOut', 'loadError'].includes(displayState.value))
+
+/** 关闭页面: 快速轮询初期不展示; 有返回商户时由返回商户承担出口; 其余场景作为次要出口 */
+const showClose = computed(() => {
+  if (showRedirect.value || showManualRedirect.value) {
+    return false
+  }
+  if (state.value === 'loading' && !showRetry.value) {
+    return false
+  }
+  return true
+})
 
 /** 订单摘要行(终态时展示) */
 const summaryRows = computed(() => {
@@ -94,6 +141,11 @@ function formatAmount(amount?: number): string {
     return ''
   }
   return (amount / 100).toFixed(2)
+}
+
+/** 重新查询: 清空慢响应/超时标记, 立即查询一次并按需继续轮询 */
+function handleRetry() {
+  void requery()
 }
 
 /** 关闭宿主 WebView / 窗口 */
@@ -159,6 +211,15 @@ onMounted(() => {
       <p v-if="showRedirect && redirectCountdown > 0" class="pay-result__countdown">
         {{ t('payResult.autoRedirectTip', { n: redirectCountdown }) }}
       </p>
+      <!-- 重新查询按钮(慢响应/确认超时/加载失败) -->
+      <van-button
+        v-if="showRetry"
+        class="pay-result__btn"
+        round block type="primary"
+        @click="handleRetry"
+      >
+        {{ t('payResult.retry') }}
+      </van-button>
       <!-- 返回商户按钮(paid 自动倒计时; 失败/关闭/过期有 redirectUrl 时手动返回) -->
       <van-button
         v-if="showRedirect || showManualRedirect"
@@ -168,11 +229,12 @@ onMounted(() => {
       >
         {{ t('payResult.backToMerchant') }}
       </van-button>
-      <!-- 关闭页面按钮(其余终态) -->
+      <!-- 关闭页面按钮(其余场景; 与重新查询同时出现时降为次要样式) -->
       <van-button
-        v-else-if="state !== 'loading'"
+        v-if="showClose"
         class="pay-result__btn"
-        round block type="primary"
+        round block
+        :type="showRetry ? 'default' : 'primary'"
         @click="handleClose"
       >
         {{ t('payResult.closePage') }}
