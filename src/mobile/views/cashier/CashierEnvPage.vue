@@ -25,7 +25,7 @@ import { closeWebview } from '@/shared/pay/close-webview'
 import { prefetchDouyinJsapi } from '@/shared/pay/douyin'
 import { useGatewayAuth } from '@/shared/pay/use-gateway-auth'
 import { detectClientEnv, isValidH5ClientEnv } from '@/shared/utils/client-env'
-import { formatDateTime } from '@/shared/utils/datetime'
+import { formatDateTime, parseServerTime } from '@/shared/utils/datetime'
 import { cacheOrder, clearCachedOrder, getCachedOrder } from '@/shared/utils/order-cache'
 import { fenToYuan } from '@/shared/utils/pay-amount'
 import { invokeJsapiByEnv } from '@/shared/utils/pay-jsapi'
@@ -276,7 +276,8 @@ function startCountdown(expiredTime?: string) {
     remainSeconds.value = 0
     return
   }
-  const exp = new Date(expiredTime).getTime()
+  const exp = parseServerTime(expiredTime)
+  // 解析失败时 remainSeconds 为 NaN：既不显示倒计时也不判过期（<= 0 不成立），能否支付交由后端 status 裁决
   remainSeconds.value = Math.max(0, Math.floor((exp - Date.now()) / 1000))
   countdownTimer = setInterval(() => {
     if (remainSeconds.value > 0) {

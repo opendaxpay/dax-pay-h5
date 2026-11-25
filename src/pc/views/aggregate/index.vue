@@ -15,6 +15,7 @@ import wechatSvg from '@/shared/assets/icons/channel/wechat.svg'
 import QrCodeDisplay from '@/shared/components/pay/QrCodeDisplay.vue'
 import { useGatewayOrderPoll } from '@/shared/hooks/use-gateway-order-poll'
 import { closeWebview } from '@/shared/pay/close-webview'
+import { parseServerTime } from '@/shared/utils/datetime'
 import { fenToYuan } from '@/shared/utils/pay-amount'
 
 defineOptions({ name: 'PcAggregatePage' })
@@ -150,7 +151,8 @@ function startCountdown(expiredTime?: string) {
     remainSeconds.value = 0
     return
   }
-  const exp = new Date(expiredTime).getTime()
+  const exp = parseServerTime(expiredTime)
+  // 解析失败时 remainSeconds 为 NaN：既不显示倒计时也不判过期（<= 0 不成立），能否支付交由后端 status 裁决
   remainSeconds.value = Math.max(0, Math.floor((exp - Date.now()) / 1000))
   countdownTimer = setInterval(() => {
     if (remainSeconds.value > 0) {

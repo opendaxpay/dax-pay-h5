@@ -14,7 +14,9 @@ export interface GatewayOrderInfo {
   amount?: number
   currency?: string
   status?: string
+  /** 过期时间：ISO UTC 串；旧版本后端仍返回东八区无时区串（`yyyy-MM-dd HH:mm:ss`），解析须走 parseServerTime */
   expiredTime?: string
+  /** 支付时间：ISO UTC 串；旧版本后端仍可能返回东八区无时区串，解析须走 parseServerTime */
   payTime?: string
   channel?: string
   method?: string
