@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { findDefaultProtocol, resolveProtocolCode } from '@/shared/api/protocol'
 import BeianFooter from '@/shared/components/BeianFooter.vue'
 import { formatDate } from '@/shared/utils/datetime'
+import { sanitizeHtml } from '@/shared/utils/sanitize-html'
 
 defineOptions({ name: 'ProtocolPage' })
 
@@ -21,7 +22,7 @@ const protocol = ref<UserProtocolContentResult | null>(null)
 const errorMsg = ref('')
 
 const title = computed(() => protocol.value?.title || t('protocol.title'))
-const html = computed(() => protocol.value?.contentHtml || '')
+const html = computed(() => sanitizeHtml(protocol.value?.contentHtml))
 
 /** 加载默认协议内容 */
 async function load() {

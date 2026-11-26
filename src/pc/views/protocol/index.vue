@@ -8,6 +8,7 @@ import BeianFooter from '@/shared/components/BeianFooter.vue'
 import { useDesignSetting } from '@/shared/hooks/setting/useDesignSetting'
 import { getLogoUrl, getSystemName, hasBeianFooterContent, websiteConfig } from '@/shared/logics/init-website-config'
 import { formatDate } from '@/shared/utils/datetime'
+import { sanitizeHtml } from '@/shared/utils/sanitize-html'
 
 defineOptions({ name: 'PcProtocolPage' })
 
@@ -22,7 +23,7 @@ const protocol = ref<UserProtocolContentResult | null>(null)
 const errorMsg = ref('')
 
 const title = computed(() => protocol.value?.title || t('protocol.title'))
-const html = computed(() => protocol.value?.contentHtml || '')
+const html = computed(() => sanitizeHtml(protocol.value?.contentHtml))
 
 // 站点 logo(平台配置优先, 默认 public/logo.svg; 深色优先 logoDark)
 const logoUrl = computed(() => {
