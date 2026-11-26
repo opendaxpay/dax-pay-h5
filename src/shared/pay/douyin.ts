@@ -19,7 +19,17 @@ import { RequestEnum } from '@/shared/enums/httpEnum'
 import { http } from '@/shared/utils/http/axios'
 import { loadScript } from '@/shared/utils/load-script'
 
-/** 抖音 JS-SDK 版本与 URL(1.0.17 双端回调一致, 文档推荐) */
+/**
+ * 抖音 JS-SDK 版本与 URL(1.0.17 双端回调一致, 文档推荐)
+ *
+ * 安全说明:
+ * - 版本号固定(禁止改为 latest/浮动版本), 避免 CDN 内容随上游静默变更
+ * - 以 crossorigin=anonymous 加载, 便于后续直接追加 integrity(SRI) 而无需再改加载方式
+ * - TODO(SRI 待补): 本机无外网无法对 1.0.17 产物计算 sha384 摘要, 上线前需在可联网环境执行
+ *   `curl -s <URL> | openssl dgst -sha384 -binary | openssl base64 -A`, 把结果以
+ *   `integrity="sha384-..."` 传入下方 loadScript 的 attrs(同时保留 crossorigin)
+ * - 更彻底的做法是自托管该 SDK 到 public/ 下随前端构建发布, 同样需先取得官方产物文件
+ */
 const DOUYIN_SDK_URL = 'https://unpkg.byted-static.com/bridge/douyin_open/1.0.17/lib/douyin_open.umd.js'
 
 /** 后端 sdk.config 验签接口路径 */
@@ -105,7 +115,8 @@ export async function ensureDouyinSdk(): Promise<void> {
   if (typeof window !== 'undefined' && (window as any).DouyinOpenJSBridge) {
     return
   }
-  await loadScript(DOUYIN_SDK_URL)
+  // 固定版本 CDN 加载; crossorigin=anonymous 走 CORS 匿名模式(为后续补 SRI 预留)
+  await loadScript(DOUYIN_SDK_URL, { crossorigin: 'anonymous' })
   // 加载后立即检查 Bridge
   if (typeof window === 'undefined' || !(window as any).DouyinOpenJSBridge) {
     throw new Error('DouyinOpenJSBridge not available (not in Douyin App webview?)')
