@@ -63,9 +63,13 @@ export function resolvePayResult(
   if (body && bodyType === PayBodyType.JSAPI) {
     // mock 通道拟真 prepay 附加 mockPayUrl(指向 mock 子应用拟真支付页):
     // 非微信环境无 WeixinJSBridge 可调, 直接跳转拟真支付页完成支付演练
-    const mockPayUrl = extractMockPayUrl(body)
-    if (mockPayUrl) {
-      return { type: 'redirect', url: mockPayUrl }
+    // 仅开发构建生效: 生产构建 import.meta.env.DEV 折叠为 false, 整段分支不进产物
+    // (build/script/check-prod-bundle.mjs 兜底校验), 行为回到原样下发 jsapi 参数体
+    if (import.meta.env.DEV) {
+      const mockPayUrl = extractMockPayUrl(body)
+      if (mockPayUrl) {
+        return { type: 'redirect', url: mockPayUrl }
+      }
     }
     return { type: 'jsapi', payload: body }
   }
@@ -97,6 +101,9 @@ export function resolvePayResult(
  *
  * mock 通道(jsapi 演练)在 prepay 返回体中附加 mockPayUrl 字段,
  * 非 mock 通道(真实微信 prepay)无此字段, 返回 undefined
+ *
+ * 仅开发构建被调用(调用点均以 import.meta.env.DEV 门控), 生产构建整函数不进产物;
+ * 新增调用点必须同样包在 import.meta.env.DEV 判断内
  */
 export function extractMockPayUrl(payload: string): string | undefined {
   try {
@@ -152,4 +159,33 @@ export function submitPayForm(html: string): void {
     // 非标准 form 片段时尝试整段作为可点击内容（兜底）
     document.body.appendChild(wrapper)
   }
+}
+
+/**
+ * 商户回跳地址是否安全: 仅允许 http/https 绝对地址
+ *
+ * 商户 returnUrl / 平台拼接的 redirectUrl 都是绝对地址, 非 http(s) 协议
+ * (如 `javascript:`) 会在收银台域执行站外脚本, 必须拒绝。
+ */
+export function isSafeMerchantRedirectUrl(url?: null | string): boolean {
+  return !!url && /^https?:\/\/.+/i.test(url.trim())
+}
+
+/**
+ * 跳转商户 returnUrl/redirectUrl(仅 http/https 绝对地址)
+ *
+ * @returns true 已跳转; false 地址不安全(未跳转, 由调用方兜底)
+ */
+export function redirectToMerchantUrl(url?: null | string, replace = false): boolean {
+  if (!url || !isSafeMerchantRedirectUrl(url)) {
+    return false
+  }
+  const target = url.trim()
+  if (replace) {
+    window.location.replace(target)
+  }
+  else {
+    window.location.href = target
+  }
+  return true
 }

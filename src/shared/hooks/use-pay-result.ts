@@ -15,6 +15,7 @@
 import type { PayResultInfo } from '@/shared/api/pay-result'
 import { onUnmounted, ref } from 'vue'
 import { getPayResult } from '@/shared/api/pay-result'
+import { redirectToMerchantUrl } from '@/shared/utils/pay-result'
 
 /** 支付结果展示状态 */
 export type PayResultState = 'loading' | 'paid' | 'failed' | 'closed' | 'expired' | 'loadError'
@@ -100,7 +101,8 @@ export function usePayResult(tradeNo: string, options: UsePayResultOptions = {})
       if (redirectCountdown.value <= 0) {
         stopCountdown()
         markRedirected()
-        window.location.href = url
+        // 仅 http/https 绝对地址可跳转(防 javascript: 等伪协议在收银台域执行)
+        redirectToMerchantUrl(url)
       }
     }, 1000)
   }
@@ -195,9 +197,9 @@ export function usePayResult(tradeNo: string, options: UsePayResultOptions = {})
   /** 用户点击「返回商户」立即跳转(不等倒计时) */
   function redirectNow() {
     stopCountdown()
-    if (result.value.redirectUrl) {
+    // 仅 http/https 绝对地址可跳转(防 javascript: 等伪协议在收银台域执行); 不安全地址不跳转, 页面保留
+    if (result.value.redirectUrl && redirectToMerchantUrl(result.value.redirectUrl)) {
       markRedirected()
-      window.location.href = result.value.redirectUrl
     }
   }
 

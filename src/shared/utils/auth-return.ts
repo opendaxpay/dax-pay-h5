@@ -75,6 +75,32 @@ export function parseCodePayReturnPath(returnPath: string): { code: string, clie
   return { code, clientEnv }
 }
 
+/** 授权回跳允许的站内路由前缀(与后端 GatewayAuthService#validateReturnPath 保持一致: 收银台/聚合/码牌) */
+const ALLOWED_RETURN_PATH_PREFIXES = ['cashier', 'aggregate', 'h']
+
+/**
+ * 校验授权回跳 returnPath: 仅允许站内业务页相对路径
+ *
+ * 浏览器把 `/\` 视作 `//`(等价于 `//evil.com` 外链), 含反斜杠一律拒绝;
+ * 其余规则与后端 GatewayAuthService#validateReturnPath 保持一致:
+ * 拒绝 `//` 开头与含 `://` 的地址, 必须以单个 `/` 起头, 且首段路径为已知业务路由。
+ */
+export function isValidAuthReturnPath(returnPath?: null | string): boolean {
+  if (!returnPath) {
+    return false
+  }
+  // 浏览器把 "/\" 视作 "//"(协议相对地址), 含反斜杠一律拒绝
+  if (returnPath.includes('\\')) {
+    return false
+  }
+  if (!returnPath.startsWith('/') || returnPath.startsWith('//') || returnPath.includes('://')) {
+    return false
+  }
+  // 首段路径: "/cashier/ORD/wechat" → "cashier"
+  const firstSegment = returnPath.slice(1).split(/[/?#]/)[0]
+  return ALLOWED_RETURN_PATH_PREFIXES.includes(firstSegment)
+}
+
 /**
  * 授权成功后的统一收尾
  * @returns true 表示已跳转业务页, 调用方勿再展示成功页
@@ -85,8 +111,8 @@ export function finishGatewayAuthAndRedirect(result: AuthResult): boolean {
   if (!openId || !returnPath) {
     return false
   }
-  // 仅允许站内相对路径
-  if (!returnPath.startsWith('/') || returnPath.startsWith('//') || returnPath.includes('://')) {
+  // 仅允许站内业务页相对路径(含反斜杠/非白名单前缀一律拒绝, 防开放重定向)
+  if (!isValidAuthReturnPath(returnPath)) {
     return false
   }
   const cashier = parseCashierReturnPath(returnPath)

@@ -449,11 +449,15 @@ async function ensureOpenIdOrRedirect(): Promise<string | null> {
  */
 async function handleJsapi(payload: string) {
   // mock 通道拟真 prepay 附加 mockPayUrl: 跳转 mock 子应用拟真支付页替代 WeixinJSBridge 调起
-  const mockPayUrl = extractMockPayUrl(payload)
-  if (mockPayUrl) {
-    startPoll(orderNo)
-    window.location.href = mockPayUrl
-    return
+  // 仅开发构建生效: 生产构建 import.meta.env.DEV 折叠为 false, 整段分支不进产物
+  // (build/script/check-prod-bundle.mjs 兜底校验), 行为回到钱包桥调起
+  if (import.meta.env.DEV) {
+    const mockPayUrl = extractMockPayUrl(payload)
+    if (mockPayUrl) {
+      startPoll(orderNo)
+      window.location.href = mockPayUrl
+      return
+    }
   }
   const status = await invokeJsapiByEnv(clientEnvParam, payload, { orderNo })
   if (status === 'ok') {
